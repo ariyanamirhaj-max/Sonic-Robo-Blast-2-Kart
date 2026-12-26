@@ -1,0 +1,39 @@
+
+name: Android CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android-port
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: temurin
+          cache: gradle
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assemblegameNoAssets
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SRB2Kart-APK
+          path: android/app/build/outputs/apk/gameNoAssets/*.apk
+          if-no-files-found: error
